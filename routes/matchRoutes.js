@@ -5,7 +5,7 @@ import { findSimilarTiles } from "../utils/imageMatcher.js";
 const router = express.Router();
 const upload = multer({ dest: "uploads/" });
 
-router.post("/", upload.single("image"), async (req, res) => {
+router.post("/match-tiles", upload.single("image"), async (req, res) => {
   try {
     const matches = await findSimilarTiles(req.file.path);
     res.json({ matches });

@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
 import connectDB from "./config/db.js";
+
 import productRoutes from "./routes/productRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
@@ -14,20 +15,18 @@ connectDB();
 const app = express();
 
 /* =========================
-   ✅ CORS CONFIG (LOCAL + PROD)
+   ✅ CORS CONFIG (LOCAL + NETLIFY)
 ========================= */
 
-// Allowed origins
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://krishnaceramicsshowroom.netlify.app"
+  "https://ceramicsshowrrom.netlify.app"
 ];
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // allow requests with no origin (Postman, mobile browsers, etc.)
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
@@ -41,7 +40,10 @@ app.use(
   })
 );
 
-// middleware
+/* =========================
+   MIDDLEWARE
+========================= */
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -51,21 +53,29 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/uploads", express.static("uploads"));
 
-// (OPTIONAL) only for local dev previews
-if (process.env.NODE_ENV !== "production") {
-  app.use("/hangover", express.static(path.join(process.cwd(), "../frontend/public/hangover")));
-  app.use("/preview", express.static(path.join(process.cwd(), "../frontend/public/preview")));
-  app.use("/tiles", express.static(path.join(process.cwd(), "../frontend/public/tiles")));
-}
-
 /* =========================
    ROUTES
 ========================= */
 
+// Products
 app.use("/api/products", productRoutes);
+
+// Admin
 app.use("/api/admin", adminRoutes);
+
+// Contact
 app.use("/api/contact", contactRoutes);
-app.use("/api/match-tiles", matchRoutes);
+
+// ✅ FIXED MATCH ROUTE (IMPORTANT)
+app.use("/api", matchRoutes);
+
+/* =========================
+   ROOT CHECK
+========================= */
+
+app.get("/", (req, res) => {
+  res.send("Backend running successfully 🚀");
+});
 
 /* =========================
    SERVER START
